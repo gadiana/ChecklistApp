@@ -7,13 +7,10 @@ function App() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   return (
-    <>
-      <div className="flex flex-col items-center">
-        <h1 className="m-3 text-3xl font-bold text-teal-300">My Checklist App</h1>
-        <AddCheckListComponent refreshKey={refreshKey} setRefreshKey={setRefreshKey} />
-        <CheckListBox refreshKey={refreshKey} />
-      </div>
-    </>
+    <div className="min-h-screen bg-gray-950 flex flex-col items-center px-4 py-8 sm:py-12">
+      <AddCheckListComponent refreshKey={refreshKey} setRefreshKey={setRefreshKey} />
+      <CheckListBox refreshKey={refreshKey} />
+    </div>
   );
 }
 
