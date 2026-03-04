@@ -40,3 +40,21 @@ export function removeItems(indexes) {
   saveChecklist(updated);
   return updated;
 }
+
+export const archiveItems = (selectedIndexes) => {
+  const checklist = getChecklist();
+  const updated = checklist.map((item, index) =>
+    selectedIndexes.includes(index) ? { ...item, isArchived: true } : item,
+  );
+  saveChecklist(updated);
+  return updated;
+};
+
+export const unarchiveItems = (selectedIndexes) => {
+  const checklist = getChecklist();
+  const updated = checklist.map((item, index) =>
+    selectedIndexes.includes(index) ? { ...item, isArchived: false } : item
+  );
+  saveChecklist(updated);
+  return updated;
+};

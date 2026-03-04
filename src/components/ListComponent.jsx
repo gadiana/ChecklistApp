@@ -1,6 +1,6 @@
 import AnimatedCheckbox from "./Icons/AnimatedCheckbox";
 
-function ListComponent({ checkList, isChecked, onToggle, isEditing, isSelected, onSelect }) {
+function ListComponent({ checkList, isChecked, onToggle, isEditing, isSelected, onSelect, disableToggle }) {
   return (
     <div
       className={`flex items-center justify-between px-4 py-3 transition-all duration-150
@@ -21,12 +21,14 @@ function ListComponent({ checkList, isChecked, onToggle, isEditing, isSelected, 
           {checkList}
         </span>
       </div>
-      <div className="flex-shrink-0 ml-3">
-        <AnimatedCheckbox
-          isChecked={isChecked}
-          onToggle={isEditing ? () => {} : onToggle}
-        />
-      </div>
+      {!disableToggle && (                                      // 👈 hide checkbox if disabled
+        <div className="flex-shrink-0 ml-3">
+          <AnimatedCheckbox
+            isChecked={isChecked}
+            onToggle={isEditing ? () => {} : onToggle}
+          />
+        </div>
+      )}
     </div>
   );
 }

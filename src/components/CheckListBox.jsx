@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from "react";
 import ListComponent from "./ListComponent";
-import { getChecklist, toggleItem, removeItems } from "../Helper/LocalStorage";
+import {
+  getChecklist,
+  toggleItem,
+  removeItems,
+  archiveItems,
+} from "../Helper/LocalStorage";
 import SettingNavigation from "./SettingNavigation";
 
-function CheckListBox({ refreshKey }) {
+function CheckListBox({ refreshKey, isArchiveView, onOpenArchive }) {
   const [checklist, setChecklist] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
@@ -12,17 +17,29 @@ function CheckListBox({ refreshKey }) {
     setChecklist(getChecklist());
   }, [refreshKey]);
 
+  const visibleItems = checklist
+    .map((item, originalIndex) => ({ ...item, originalIndex }))
+    .filter((item) => !item.isArchived);
+
   const handleSelectItem = (index) =>
     setSelectedItems((prev) =>
-      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index],
     );
 
-  const handleSelectAll = () => setSelectedItems(checklist.map((_, i) => i));
+  const handleSelectAll = () =>
+    setSelectedItems(visibleItems.map((item) => item.originalIndex));
   const handleUnselectAll = () => setSelectedItems([]);
-  const allSelected = checklist.length > 0 && selectedItems.length === checklist.length;
+  const allSelected =
+    visibleItems.length > 0 && selectedItems.length === visibleItems.length;
 
   const handleRemove = () => {
     setChecklist(removeItems(selectedItems));
+    setSelectedItems([]);
+    setIsEditing(false);
+  };
+
+  const handleArchiveSelected = () => {
+    setChecklist(archiveItems(selectedItems));
     setSelectedItems([]);
     setIsEditing(false);
   };
@@ -36,20 +53,25 @@ function CheckListBox({ refreshKey }) {
         onSelectAll={handleSelectAll}
         onUnselectAll={handleUnselectAll}
         allSelected={allSelected}
+        isArchiveView={isArchiveView}
+        openArchive={onOpenArchive}
+        onArchiveSelected={handleArchiveSelected}
       />
       <div className="flex-1 overflow-y-auto divide-y divide-gray-800/50">
-        {checklist.length === 0 ? (
-          <p className="text-center text-gray-600 text-sm py-12">No tasks yet. Add one above!</p>
+        {visibleItems.length === 0 ? (
+          <p className="text-center text-gray-600 text-sm py-12">
+            No tasks yet. Add one above!
+          </p>
         ) : (
-          checklist.map((item, index) => (
+          visibleItems.map((item) => (
             <ListComponent
-              key={index}
+              key={item.originalIndex}
               checkList={item.task}
               isChecked={item.isChecked}
               isEditing={isEditing}
-              isSelected={selectedItems.includes(index)}
-              onSelect={() => handleSelectItem(index)}
-              onToggle={() => setChecklist(toggleItem(index))}
+              isSelected={selectedItems.includes(item.originalIndex)}
+              onSelect={() => handleSelectItem(item.originalIndex)}
+              onToggle={() => setChecklist(toggleItem(item.originalIndex))}
             />
           ))
         )}

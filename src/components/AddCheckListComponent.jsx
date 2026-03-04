@@ -12,7 +12,7 @@ function AddCheckListComponent({ refreshKey, setRefreshKey }) {
       (item) => item.task.toLowerCase() === task.trim().toLowerCase()
     );
     if (isDuplicate) { setError("Task already exists!"); return; }
-    addItem({ task: task.trim(), isChecked: false });
+    addItem({ task: task.trim(), isChecked: false, isArchived: false });
     setRefreshKey((prev) => prev + 1);
     setTask("");
     setError("");
